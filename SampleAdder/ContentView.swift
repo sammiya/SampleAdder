@@ -12,9 +12,9 @@ struct ContentView: View {
     @State private var secondNumber = ""
     
     var sum: Int {
-        let first = Int(firstNumber) ?? 0
-        let second = Int(secondNumber) ?? 0
-        return first + second
+        let first = Int32(firstNumber) ?? 0
+        let second = Int32(secondNumber) ?? 0
+        return Int(swiftAddIntNative(first, second))
     }
     
     var body: some View {
@@ -47,14 +47,20 @@ struct ContentView: View {
             Divider()
                 .padding(.vertical)
             
-            HStack(spacing: 10) {
-                Text("合計:")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                Text("\(sum)")
-                    .font(.title)
-                    .fontWeight(.bold)
-                    .foregroundColor(.blue)
+            VStack(spacing: 10) {
+                HStack(spacing: 10) {
+                    Text("合計:")
+                        .font(.title3)
+                        .fontWeight(.semibold)
+                    Text("\(sum)")
+                        .font(.title)
+                        .fontWeight(.bold)
+                        .foregroundColor(.blue)
+                }
+                
+                Text("(C++ネイティブ関数を使用)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
             
             Spacer()
