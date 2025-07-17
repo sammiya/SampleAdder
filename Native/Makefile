@@ -52,9 +52,22 @@ libNativeAdd-ios.a: $(IOS_OBJECTS)
 libNativeAdd-sim.a: $(SIM_OBJECTS)
 	ar rcs $@ $^
 
-# Create universal library (use simulator library which already contains both architectures)
-libNativeAdd.a: libNativeAdd-sim.a
-	cp libNativeAdd-sim.a $@
+# Create universal library that works for both iOS device and simulator
+libNativeAdd.a: libNativeAdd-ios.a libNativeAdd-sim.a
+	@echo "🔧 Creating universal library..."
+	# Create XCFramework-style universal library
+	# Extract x86_64 slice from simulator library
+	lipo -extract x86_64 libNativeAdd-sim.a -output libNativeAdd-sim-x86_64.a 2>/dev/null || echo "No x86_64 slice found"
+	# Extract arm64 slice from simulator library
+	lipo -extract arm64 libNativeAdd-sim.a -output libNativeAdd-sim-arm64.a 2>/dev/null || echo "No arm64 slice found"
+	# Combine all architectures, but handle conflicts by prioritizing iOS device for arm64
+	if [ -f libNativeAdd-sim-x86_64.a ]; then \
+		lipo -create -output $@ libNativeAdd-ios.a libNativeAdd-sim-x86_64.a; \
+	else \
+		cp libNativeAdd-ios.a $@; \
+	fi
+	# Clean up temporary files
+	rm -f libNativeAdd-sim-x86_64.a libNativeAdd-sim-arm64.a
 	@echo "✅ Built universal library: libNativeAdd.a"
 
 # Install library to Xcode project
@@ -74,6 +87,7 @@ clean:
 	@echo "🧹 Cleaning build artifacts..."
 	rm -f $(SRC_DIR)/*.o $(SRC_DIR)/*.ios.o $(SRC_DIR)/*.sim.o
 	rm -f libNativeAdd.a libNativeAdd-ios.a libNativeAdd-sim.a
+	rm -f libNativeAdd-sim-x86_64.a libNativeAdd-sim-arm64.a
 	@echo "🧹 Cleaning Xcode project library..."
 	rm -f $(XCODE_LIB_PATH)
 	@echo "✅ Clean completed"
