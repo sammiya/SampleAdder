@@ -39,3 +39,9 @@
 
 # debug information files
 *.dwo
+
+# build directory
+build/
+
+# Environment variables (contains sensitive device IDs)
+.env

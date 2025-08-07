@@ -29,8 +29,43 @@ SampleAdder/
 - `@State`、`@Binding`、`@ObservedObject`などのプロパティラッパーを適切に使用する
 
 ### ビルドとテスト
+
+#### iPhone実機へのビルド・デプロイ（推奨）
+プロジェクトはMakefileを使用して簡単にビルド・デプロイできます：
+
+```bash
+# 全体のビルド（ネイティブレイヤー + Xcode）
+make build
+
+# ビルド + iPhone実機へのデプロイ
+make run
+
+# 個別コマンド
+make build-native    # ネイティブレイヤーのみビルド
+make build-xcode     # Xcodeプロジェクトのみビルド
+make deploy          # ビルド済みアプリをデプロイ
+make clean           # ビルド成果物をクリーンアップ
+```
+
+#### 手動ビルドコマンド（参考）
+```bash
+# ネイティブレイヤービルド
+cd Native && make
+
+# iPhone実機向けビルド
+xcodebuild -project SampleAdder.xcodeproj -scheme SampleAdder -configuration Debug -destination 'platform=iOS,name=iPhone' -derivedDataPath ./build -allowProvisioningUpdates
+
+# iPhone実機へのデプロイ
+xcrun devicectl device install app --device [DEVICE_ID] ./build/Build/Products/Debug-iphoneos/SampleAdder.app
+```
+
+#### シミュレーター向けビルド・テスト
 - ビルドコマンド: `xcodebuild -project SampleAdder.xcodeproj -scheme SampleAdder -destination 'platform=iOS Simulator,name=iPhone 15' build`
 - テスト実行: `xcodebuild test -project SampleAdder.xcodeproj -scheme SampleAdder -destination 'platform=iOS Simulator,name=iPhone 15'`
+
+#### 環境設定
+- デバイスIDは`.env`ファイルに設定（Gitにはコミットされません）
+- デバイス確認: `make list-devices` または `xcrun devicectl list devices`
 
 ### よく使うタスク
 1. **新しいViewの追加**: `SampleAdder/`ディレクトリに新しい`.swift`ファイルを作成
